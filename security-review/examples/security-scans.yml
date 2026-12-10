@@ -1,0 +1,214 @@
+# Example security-scans workflow. Copy to .github/workflows/security-scans.yml.
+#
+# - No paid tokens or accounts are required (Snyk is shown as an optional, commented step).
+# - Every action is pinned to a full commit SHA; downloaded binaries are verified by SHA-256.
+# - harden-runner starts in audit mode so the first runs record outbound traffic.
+#   Once you know the endpoints, switch to `egress-policy: block` and list them in
+#   `allowed-endpoints` (see policies/README.md).
+# - The `workflow-policy` job enforces policies/gh_actions_security.rego on every workflow,
+#   including this one. Copy the policy to .github/policies/ in your repository.
+
+name: Security Scans
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  schedule:
+    # Weekly sweep: Mondays 06:00 UTC
+    - cron: "0 6 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  # ── Secret scanning (gitleaks) ──────────────────────────────────────────────
+  gitleaks:
+    name: Secret scan (gitleaks)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          disable-sudo: true
+          egress-policy: audit
+
+      - name: Checkout (full history)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install gitleaks (checksum verified)
+        run: |
+          set -euo pipefail
+          VERSION=8.30.1
+          curl -fsSL -o gitleaks.tar.gz \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${VERSION}/gitleaks_${VERSION}_linux_x64.tar.gz"
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf gitleaks.tar.gz gitleaks
+          mkdir -p "${RUNNER_TEMP}/bin"
+          mv gitleaks "${RUNNER_TEMP}/bin/gitleaks"
+          echo "${RUNNER_TEMP}/bin" >> "${GITHUB_PATH}"
+
+      - name: Scan git history for secrets
+        run: gitleaks git --redact --verbose --exit-code 1 .
+
+  # ── SAST (semgrep) ──────────────────────────────────────────────────────────
+  semgrep:
+    name: SAST (semgrep)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          disable-sudo: true
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install semgrep (pinned)
+        run: pip install semgrep==1.189.0
+
+      # Add `--config semgrep/llm-injection.yml` when the project calls LLM APIs.
+      - name: Run semgrep
+        run: |
+          semgrep \
+            --config p/python \
+            --config p/secrets \
+            --sarif --output semgrep.sarif \
+            --error \
+            --exclude '.venv/' --exclude 'node_modules/' \
+            .
+
+      - name: Keep SARIF report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: semgrep-sarif
+          path: semgrep.sarif
+          if-no-files-found: ignore
+
+  # ── Dependency vulnerabilities (pip-audit) ──────────────────────────────────
+  # Alternatives: osv-scanner (multi-ecosystem, https://github.com/google/osv-scanner)
+  # or Snyk (needs a free-tier SNYK_TOKEN secret; add it as an optional extra job).
+  dependency-audit:
+    name: Dependency audit (pip-audit)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          disable-sudo: true
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install pip-audit (pinned)
+        run: pip install pip-audit==2.10.1
+
+      - name: Audit every requirements file
+        run: |
+          set -euo pipefail
+          status=0
+          found=0
+          while IFS= read -r -d '' file; do
+            found=1
+            echo "::group::pip-audit ${file}"
+            pip-audit -r "${file}" || status=1
+            echo "::endgroup::"
+          done < <(find . -name 'requirements*.txt' -not -path './.venv/*' -not -path './node_modules/*' -print0)
+          if [ "${found}" -eq 0 ]; then
+            echo "No requirements files found; nothing to audit."
+          fi
+          exit "${status}"
+
+  # ── Infrastructure as code (checkov) ────────────────────────────────────────
+  # Alternative: tfsec (https://github.com/aquasecurity/tfsec) for Terraform only.
+  iac-scan:
+    name: IaC scan (checkov)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          disable-sudo: true
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install checkov (pinned)
+        run: pip install checkov==3.4.14
+
+      - name: Scan IaC if present
+        run: |
+          set -euo pipefail
+          if [ -z "$(find . \( -name '*.tf' -o -name 'Dockerfile' \) -not -path './.venv/*' -not -path './node_modules/*' -print -quit)" ]; then
+            echo "No IaC files found; skipping."
+            exit 0
+          fi
+          checkov -d . --quiet --compact --skip-path .venv --skip-path node_modules
+
+  # ── Workflow policy (conftest + rego) ───────────────────────────────────────
+  workflow-policy:
+    name: Workflow policy (conftest)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          disable-sudo: true
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install conftest (checksum verified)
+        run: |
+          set -euo pipefail
+          VERSION=0.71.1
+          curl -fsSL -o conftest.tar.gz \
+            "https://github.com/open-policy-agent/conftest/releases/download/v${VERSION}/conftest_${VERSION}_Linux_x86_64.tar.gz"
+          echo "c3f6b2a753bd56e377a1e51a95ae3e057f926f2e9139f7d5b5dfbbaf810f7985  conftest.tar.gz" | sha256sum -c -
+          tar -xzf conftest.tar.gz conftest
+          mkdir -p "${RUNNER_TEMP}/bin"
+          mv conftest "${RUNNER_TEMP}/bin/conftest"
+          echo "${RUNNER_TEMP}/bin" >> "${GITHUB_PATH}"
+
+      # Audit-mode egress prints a warning. Add
+      #   --data .github/policies/strict-egress.yaml
+      # to make it a failure once harden-runner is in block mode everywhere.
+      - name: Check workflows against the policy
+        run: conftest test --policy .github/policies .github/workflows/

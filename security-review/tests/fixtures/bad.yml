@@ -1,0 +1,25 @@
+name: Bad
+on: [push]
+jobs:
+  unpinned-and-unhardened:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo no harden-runner first, floating tag
+  weak-hardening:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: disabled
+      - uses: actions/setup-python@main
+  block-without-allowlist:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          disable-sudo: true
+          egress-policy: block
+  reusable:
+    uses: some-org/some-repo/.github/workflows/build.yml@v1

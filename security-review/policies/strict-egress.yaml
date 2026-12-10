@@ -1,0 +1,3 @@
+# Pass with: conftest test --policy policies --data policies/strict-egress.yaml .github/workflows/
+config:
+  strict_egress: true

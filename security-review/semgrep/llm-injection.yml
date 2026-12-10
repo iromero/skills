@@ -1,0 +1,154 @@
+# Custom Semgrep rules for LLM prompt-injection and LLM-client hygiene (Python).
+#
+# Pattern taxonomy:
+#   A  user input interpolated into an f-string prompt
+#   B  user input concatenated into a prompt that is then sent to an LLM client
+#   C  str.format() / % formatting of a prompt with user input
+#   D  string parameter sent to an LLM client with no length or content validation
+#   E  user-controlled content used as the system prompt
+#   F  hard-coded LLM API key
+#
+# These are pattern-based heuristics, not taint analysis. Expect to tune the
+# client identifiers (anthropic, openai, bedrock_runtime, litellm) and the
+# prompt-variable name filter to your codebase. Run the rule tests with:
+#   semgrep --test semgrep/
+
+rules:
+  # ── A: user input directly in an f-string prompt ──────────────────────────
+  - id: llm-injection-fstring-user-input
+    patterns:
+      - pattern: $PROMPT = f"...{$USER_INPUT}..."
+      - metavariable-regex:
+          metavariable: $PROMPT
+          regex: (?i).*(prompt|instruction|system|messages?).*
+      - pattern-inside: |
+          def $FUNC(..., $USER_INPUT, ...):
+            ...
+    message: >
+      User-controlled input '$USER_INPUT' is interpolated directly into an f-string
+      prompt. Validate and bound it, and pass it as a separate user message or a
+      clearly delimited field instead of building the prompt by interpolation.
+    languages: [python]
+    severity: ERROR
+    metadata:
+      category: security
+      cwe: "CWE-77: Improper Neutralization of Special Elements"
+      owasp: "A05:2025 - Injection"
+
+  # ── B: concatenating user input into a prompt sent to an LLM client ───────
+  - id: llm-injection-concat-user-input
+    patterns:
+      - pattern-either:
+          - pattern: $PROMPT = $PREFIX + $USER_INPUT
+          - pattern: $PROMPT = $USER_INPUT + $SUFFIX
+          - pattern: $PROMPT += $USER_INPUT
+      - pattern-inside: |
+          def $FUNC(..., $USER_INPUT, ...):
+            ...
+            $LLM.$METHOD($PROMPT, ...)
+      - metavariable-regex:
+          metavariable: $LLM
+          regex: ^(anthropic|openai|bedrock_runtime|litellm)$
+    message: >
+      User-controlled string '$USER_INPUT' is concatenated into a prompt that is
+      passed to an LLM call. Use a structured prompt template with explicit
+      user-content markers and length limits.
+    languages: [python]
+    severity: ERROR
+    metadata:
+      category: security
+      cwe: "CWE-77: Improper Neutralization of Special Elements"
+      owasp: "A05:2025 - Injection"
+
+  # ── C: .format() or % formatting of a prompt with user input ──────────────
+  - id: llm-injection-format-user-input
+    patterns:
+      - pattern-either:
+          - pattern: $PROMPT.format(..., $USER_INPUT, ...)
+          - pattern: $PROMPT % $USER_INPUT
+      - pattern-inside: |
+          def $FUNC(..., $USER_INPUT, ...):
+            ...
+      - metavariable-regex:
+          metavariable: $PROMPT
+          regex: (?i).*(prompt|instruction|system|template).*
+    message: >
+      str.format() or % formatting inserts user-controlled input '$USER_INPUT' into
+      a prompt. Use structured prompt schemas with allowlisted fields and length limits.
+    languages: [python]
+    severity: WARNING
+    metadata:
+      category: security
+      cwe: "CWE-77: Improper Neutralization of Special Elements"
+      owasp: "A05:2025 - Injection"
+
+  # ── D: string parameter reaches an LLM call with no validation ────────────
+  - id: llm-injection-missing-input-validation
+    patterns:
+      - pattern: |
+          def $FUNC(..., $USER_INPUT: str, ...):
+            ...
+            $LLM.$METHOD($USER_INPUT, ...)
+      - metavariable-regex:
+          metavariable: $LLM
+          regex: ^(anthropic|openai|bedrock_runtime|litellm)$
+      - pattern-not: |
+          def $FUNC(..., $USER_INPUT: str, ...):
+            ...
+            if len($USER_INPUT) > ...:
+              ...
+            ...
+      - pattern-not: |
+          def $FUNC(..., $USER_INPUT: str, ...):
+            ...
+            $VALIDATED = $VALIDATE($USER_INPUT)
+            ...
+    message: >
+      String parameter '$USER_INPUT' reaches an LLM call without a length check or
+      a validation function. Add an explicit len() bound or validate and sanitize it first.
+    languages: [python]
+    severity: WARNING
+    metadata:
+      category: security
+      cwe: "CWE-20: Improper Input Validation"
+      owasp: "A05:2025 - Injection"
+
+  # ── E: user-controlled system prompt ───────────────────────────────────────
+  - id: llm-injection-system-prompt-from-user
+    patterns:
+      - pattern: '{"role": "system", "content": $USER_INPUT}'
+      - pattern-inside: |
+          def $FUNC(..., $USER_INPUT, ...):
+            ...
+    message: >
+      User-controlled content '$USER_INPUT' is used as the system prompt. The system
+      prompt must be static or operator-controlled; user input must never set or
+      override the system role.
+    languages: [python]
+    severity: ERROR
+    metadata:
+      category: security
+      cwe: "CWE-77: Improper Neutralization of Special Elements"
+      owasp: "A05:2025 - Injection"
+      confidence: HIGH
+
+  # ── F: hard-coded API key in an LLM client ────────────────────────────────
+  - id: llm-client-hardcoded-api-key
+    patterns:
+      - pattern-either:
+          - pattern: openai.api_key = "$KEY"
+          - pattern: OpenAI(..., api_key="$KEY", ...)
+          - pattern: anthropic.Anthropic(..., api_key="$KEY", ...)
+          - pattern: litellm.api_key = "$KEY"
+      - metavariable-regex:
+          metavariable: $KEY
+          regex: (?i)^(?!.*(test|fake|mock|placeholder|example|dummy)).{16,}$
+    message: >
+      Hard-coded LLM API key. Load it from an environment variable or a secrets
+      manager. Never commit API keys to source.
+    languages: [python]
+    severity: ERROR
+    metadata:
+      category: security
+      cwe: "CWE-798: Use of Hard-coded Credentials"
+      owasp: "A07:2025 - Authentication Failures"
