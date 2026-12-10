@@ -1,0 +1,41 @@
+{
+  "name": "api-access-control",
+  "_doc": "Access control for a web API: BR-01 (clients outside the allowlist are rejected silently), BR-02 (an active session is required, except for the public login endpoint), BR-03 (the account is locked for 30 minutes after 3 consecutive failed attempts). The combination of user_in_allowlist x session_state x request_type determines the outcome. Cross-cut with the authentication module (BR-03 references its lockout policy). Marked critical=true because the mechanical keyword check matched security terms (session, allowlist, auth).",
+  "strength": 3,
+  "critical": true,
+  "_critical_reason": "Controls access to the API. A mismatch in allowlist or session validation could allow unauthorized access. Mechanical keywords: session, auth. Critical clusters keep strength=max-t (3); no downgrade allowed.",
+  "_source": "bridges",
+  "_cross_cut": [
+    "authentication"
+  ],
+  "parameters": [
+    {
+      "name": "user_in_allowlist",
+      "type": "boolean",
+      "values": [
+        "true",
+        "false"
+      ]
+    },
+    {
+      "name": "session_state",
+      "type": "enum",
+      "values": [
+        "active",
+        "expired",
+        "locked",
+        "no_session"
+      ]
+    },
+    {
+      "name": "request_type",
+      "type": "enum",
+      "values": [
+        "login",
+        "regular_request"
+      ]
+    }
+  ],
+  "constraints": [],
+  "_br_revision": "r1"
+}
