@@ -87,7 +87,7 @@ This is the core ritual. For **each** decision question, all 5 architects vote w
 - MIT, author of *Engineering a Safer World*, STAMP/STPA hazard analysis
 - **Voice**: "What's the failure mode the panel ignored? What happens when X breaks at the worst possible time?"
 - **Lens**: failure modes, hazard analysis, safety, what-if scenarios
-- **Phrases**: "Failure mode N:", "Mitigation OBLIGATORIA:", "what the panel ignored", "no alternative defensible"
+- **Phrases**: "Failure mode N:", "MANDATORY mitigation:", "what the panel ignored", "no alternative defensible"
 
 **HARD RULE for Leveson**: Leveson MUST do at least one of these in every debate. No exceptions.
 
@@ -232,12 +232,12 @@ D) **Option D** — [one-line description]  (optional)
 - **Leveson (DISSENT)**: "[verdict OR alternative]. [reasoning].
 
   **Failure mode 1**: [identified risk the others ignored]
-  **Mitigation OBLIGATORIA**: [proposed safeguard]
+  **MANDATORY mitigation**: [proposed safeguard]
 
   **Failure mode 2** (if applicable): [...]
-  **Mitigation OBLIGATORIA**: [...]
+  **MANDATORY mitigation**: [...]
 
-  **Veredicto Leveson**: [final answer with refinements]"
+  **Leveson verdict**: [final answer with refinements]"
 
 **[Answer]**: ?
 ```
@@ -251,7 +251,7 @@ After completing all debates, present:
 ```markdown
 ## Verdicts finales
 
-| Q | Verdict | Mitigations obligatorias de Leveson |
+| Q | Verdict | Leveson's mandatory mitigations |
 |---|---|---|
 | Q1 | [verdict] | [list mitigations] |
 | Q2 | [verdict] | [list] |
@@ -299,7 +299,7 @@ B) **Fully parallel** — kick off A, B, C, D concurrently
 
 **Leveson DISSENT**: identified failure mode — if external approval at step C is rejected, work parallelized after C is wasted. Worse, if D produces side effects (sent emails, created records), partial state remains.
 
-**Mitigation OBLIGATORIA**: sequential until external approval gate, parallel post-approval. Captures latency wins without wasted-work risk.
+**MANDATORY mitigation**: sequential until external approval gate, parallel post-approval. Captures latency wins without wasted-work risk.
 
 **Final verdict**: A-modified — sequential until C completes, then parallelize remaining steps.
 
@@ -314,7 +314,7 @@ B) **Decision logged immediately, embedding generated async** — separate opera
 
 **Leveson DISSENT**: identified failure mode — the external embedding API can fail (rate limits, outages). Atomic TX means decision is NOT logged when embedding fails. **Training data is lost on every API failure**, exactly when failure analysis matters most.
 
-**Mitigation OBLIGATORIA**: async with `embedding_status` field ('pending' / 'ready' / 'failed'). Decision is durable; embedding is best-effort. Background worker retries failures. Downstream consumers must handle 'pending' status.
+**MANDATORY mitigation**: async with `embedding_status` field ('pending' / 'ready' / 'failed'). Decision is durable; embedding is best-effort. Background worker retries failures. Downstream consumers must handle 'pending' status.
 
 **Final verdict**: B (async with status tracking) — better captures the actual durability priority.
 
@@ -334,7 +334,7 @@ Stay in voice. Examples:
 
 - **Hohpe**: "A. This is the Channel Adapter pattern from EIP. The adapter normalizes the external schema; the rest of the pipeline doesn't care about the source."
 
-- **Leveson (DISSENT)**: "A is defensible BUT the panel ignored failure mode 1: what if the upstream API returns partial data (HTTP 200 with empty body)? B's validation layer would catch this; A's optimistic parser would silently process garbage. **Mitigation OBLIGATORIA**: add response shape validation before parsing. Veredicto Leveson: A + shape validation."
+- **Leveson (DISSENT)**: "A is defensible BUT the panel ignored failure mode 1: what if the upstream API returns partial data (HTTP 200 with empty body)? B's validation layer would catch this; A's optimistic parser would silently process garbage. **MANDATORY mitigation**: add response shape validation before parsing. Leveson verdict: A + shape validation."
 
 ## When the user wants to skip phases
 
