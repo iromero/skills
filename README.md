@@ -8,6 +8,7 @@ Skills created by Iván Romero
 - [combinatorial-testing](combinatorial-testing/) — pairwise/t-way matrices and Gherkin scenarios generated from business rules (requires Java; ACTS 3.3 is bundled in `tools/acts/`).
 - [dev-loop](dev-loop/) — runs a single ticket end-to-end with TDD/BDD and bounded context.
 - [ebook-quality-judge](ebook-quality-judge/) — panel of 5 best-selling authors that judges whether an ebook is sellable.
+- [first-principles-problem-solving](first-principles-problem-solving/) — 7-step first-principles method for large, new, expensive, or stuck problems: facts vs assumptions, real vs inherited limits, rebuild from the parts, then The Algorithm in strict order.
 - [security-review](security-review/) — security review with a 15-rule baseline checklist, free scanners (gitleaks, semgrep, pip-audit/osv-scanner, checkov/tfsec), a conftest policy for GitHub Actions, STRIDE threat models and audit report templates.
 
 ## Attribution
@@ -17,3 +18,5 @@ Skills created by Iván Romero
 `security-review/references/security-baseline.md` and `security-baseline.opt-in.md` are adapted from the security baseline extension of [awslabs/aidlc-workflows](https://github.com/awslabs/aidlc-workflows), licensed under MIT-0 (MIT No Attribution). The OWASP Top 10 mapping was added and verified against https://owasp.org/Top10/2025/ and https://owasp.org/Top10/2021/.
 
 `bug-triage-and-repro` adapts the workflow discipline of Lauren Tan's [`pstack`](https://github.com/cursor/plugins/tree/main/pstack/automations/benny) Benny triage and verified-reproduction pattern for Claude Code, Linear, and the GitHub CLI. Cursor Automations, Slack posting, webhooks, and paid LLM API dependencies from that pattern are not part of this skill.
+
+`first-principles-problem-solving` distills the first-principles method from https://www.instagram.com/p/DhMn6RuE3HN/ (analogy vs first principles, facts vs assumptions, real vs inherited limits, and The Algorithm).
