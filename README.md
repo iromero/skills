@@ -9,6 +9,7 @@ Skills created by Iván Romero
 - [dev-loop](dev-loop/) — runs a single ticket end-to-end with TDD/BDD and bounded context.
 - [ebook-quality-judge](ebook-quality-judge/) — panel of 5 best-selling authors that judges whether an ebook is sellable.
 - [first-principles-problem-solving](first-principles-problem-solving/) — 7-step first-principles method for large, new, expensive, or stuck problems: facts vs assumptions, real vs inherited limits, rebuild from the parts, then The Algorithm in strict order.
+- [publicidad-anuncios-modulares](publicidad-anuncios-modulares/) — modular 50-5-3 ad assembly (hooks × bodies × CTAs) with real creative diversity, batch production, and metric-driven testing for Meta, TikTok, and Shorts. Drafts and plans only; does not publish ads or spend budget without explicit approval.
 - [security-review](security-review/) — security review with a 15-rule baseline checklist, free scanners (gitleaks, semgrep, pip-audit/osv-scanner, checkov/tfsec), a conftest policy for GitHub Actions, STRIDE threat models and audit report templates.
 
 ## Attribution
@@ -20,3 +21,5 @@ Skills created by Iván Romero
 `bug-triage-and-repro` adapts the workflow discipline of Lauren Tan's [`pstack`](https://github.com/cursor/plugins/tree/main/pstack/automations/benny) Benny triage and verified-reproduction pattern for Claude Code, Linear, and the GitHub CLI. Cursor Automations, Slack posting, webhooks, and paid LLM API dependencies from that pattern are not part of this skill.
 
 `first-principles-problem-solving` distills the first-principles method from https://www.instagram.com/p/DhMn6RuE3HN/ (analogy vs first principles, facts vs assumptions, real vs inherited limits, and The Algorithm).
+
+`publicidad-anuncios-modulares` distills Hormozi's modular 50-5-3 ad assembly (hooks, bodies, CTAs), the 70-20-10 creative mix, and Schwartz awareness and market-sophistication levels for paid social ads.
