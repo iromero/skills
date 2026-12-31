@@ -8,8 +8,9 @@ Cada lead trae "fuente" (o "source"): plataforma, tipo, autor, autor_url, url,
 publicado, texto. Cada cita se comprueba contra ese texto. Si una no coincide,
 no se escribe nada.
 
-Con --crm se escribe una nota Markdown por lead. Si el archivo ya existe, se
-salta y se avisa. Nunca se sobrescribe una nota.
+Con --crm se escribe una nota Markdown por lead. Si el archivo ya existe, o si
+otra nota de la carpeta ya tiene la misma URL del post en `fuente`, se salta y
+se avisa. Nunca se sobrescribe una nota.
 """
 
 import argparse
@@ -417,7 +418,7 @@ def necesidad_de(r):
 def nota_crm(r, hoy):
     empresa = r["empresa"] or r["tipo_negocio"] or r["autor"]
     fuente = "%s %s" % (NOMBRES[r["plataforma"]], r["url"])
-    tags = ["crm", "prospecto", "prospeccion-pymes", r["plataforma"]]
+    tags = ["cuenta", "crm", "prospecto", "prospeccion-pymes", r["plataforma"]]
     if r["intencion"]:
         tags.append("intencion-" + r["intencion"])
     if r["paquete"]:
@@ -462,7 +463,7 @@ def nota_crm(r, hoy):
         resumen += " Intención: %s." % INTENCIONES.get(r["intencion"], r["intencion"])
     lineas.append(resumen)
     lineas.append("")
-    lineas.append("## Necesidad y dolor")
+    lineas.append("## Necesidad / dolor")
     lineas.append("")
     for canon, label in CITAS:
         if r[canon]:
@@ -485,10 +486,54 @@ def nota_crm(r, hoy):
     return "\n".join(lineas)
 
 
+URL_RE = re.compile(r"https?://[^\s\"'<>]+")
+
+
+def urls_en(texto_fuente):
+    urls = []
+    for raw in URL_RE.findall(texto_fuente or ""):
+        urls.append(raw.rstrip(").,;]}>"))
+    return urls
+
+
+def fuente_de_nota(path):
+    try:
+        texto_nota = Path(path).read_text(encoding="utf-8")
+    except OSError:
+        return ""
+    if not texto_nota.startswith("---"):
+        return ""
+    fin = texto_nota.find("\n---", 3)
+    if fin == -1:
+        return ""
+    bloque = texto_nota[3:fin]
+    for linea in bloque.splitlines():
+        if linea.startswith("fuente:"):
+            valor = linea.split(":", 1)[1].strip()
+            if len(valor) >= 2 and valor[0] == valor[-1] and valor[0] in "\"'":
+                try:
+                    valor = json.loads(valor) if valor[0] == '"' else valor[1:-1]
+                except json.JSONDecodeError:
+                    valor = valor[1:-1]
+            return valor
+    return ""
+
+
+def urls_existentes(carpeta):
+    encontradas = {}
+    if not carpeta.exists():
+        return encontradas
+    for nota in sorted(carpeta.glob("*.md")):
+        for url in urls_en(fuente_de_nota(nota)):
+            encontradas.setdefault(url, nota.name)
+    return encontradas
+
+
 def escribir_crm(carpeta, filas, hoy):
     carpeta.mkdir(parents=True, exist_ok=True)
     escritos, saltados = 0, 0
     usados = set()
+    por_url = urls_existentes(carpeta)
     for i, r in enumerate(filas, 1):
         base = slug(r["empresa"] or r["autor"], "lead-%d" % i)
         nombre = base
@@ -498,11 +543,18 @@ def escribir_crm(carpeta, filas, hoy):
             n += 1
         usados.add(nombre)
         destino = carpeta / ("%s.md" % nombre)
+        etiqueta = r["empresa"] or r["autor"]
         if destino.exists():
-            print("CRM: se omite %s porque ya existe" % destino)
+            print("CRM: se omite %s (%s) porque ya existe %s" % (etiqueta, r["url"], destino.name))
+            saltados += 1
+            continue
+        previa = por_url.get(r["url"])
+        if previa:
+            print("CRM: se omite %s (%s) porque esa URL ya está en %s" % (etiqueta, r["url"], previa))
             saltados += 1
             continue
         destino.write_text(nota_crm(r, hoy), encoding="utf-8")
+        por_url[r["url"]] = destino.name
         escritos += 1
     print("CRM: %d notas nuevas, %d omitidas, en %s" % (escritos, saltados, carpeta))
 

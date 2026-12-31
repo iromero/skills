@@ -155,7 +155,7 @@ Salida opcional al CRM de Obsidian:
 python3 SKILL_DIR/scripts/build_list.py <carpeta> --crm <carpeta-del-crm>
 ```
 
-Crea una nota Markdown por lead con el frontmatter `tipo: crm-cuenta`. Si el archivo ya existe, lo salta y avisa. No sobrescribe notas.
+Crea una nota Markdown por lead con el frontmatter `tipo: crm-cuenta`, el tag `cuenta` y la sección `## Necesidad / dolor`. Si el archivo ya existe, o si otra nota de esa carpeta ya tiene la misma URL del post en `fuente`, lo salta y avisa cuál omitió. No sobrescribe notas.
 
 Abre `lista-prospectos.html` y resume en el chat:
 
@@ -171,5 +171,5 @@ Si nadie encaja, no armes lista: dilo, di qué buscaste y sugiere otro ángulo. 
 - `references/browsing.md`: URLs de búsqueda, frases de ejemplo y lectura de cada plataforma.
 - `references/messages.md`: cómo se redactan los borradores.
 - `scripts/build_list.py`: verifica citas y genera la lista, el CSV y, con `--crm`, las notas.
-- `examples/leads-ficticios/`: datos de ejemplo claramente ficticios para probar el script.
+- `examples/leads-ficticios/`: datos de ejemplo claramente ficticios para probar el script, incluida una nota CRM previa para comprobar el salto por URL.
 - `LICENSE`: aviso MIT del original y nota de que esto es una adaptación.
