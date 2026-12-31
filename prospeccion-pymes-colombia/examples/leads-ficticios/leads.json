@@ -1,0 +1,97 @@
+{
+  "ejemplo": true,
+  "negocio": {
+    "nombre": "Taller de software de ejemplo",
+    "web": "https://example.com/software-a-medida",
+    "vende": "Software a la medida para pymes, instalado en la cuenta de AWS del cliente",
+    "compradores": "Dueños y gerentes de pymes en Colombia",
+    "firmante": "Iván",
+    "ejemplo": true
+  },
+  "leads": [
+    {
+      "ejemplo": true,
+      "fuente": {
+        "plataforma": "facebook",
+        "tipo": "post",
+        "autor": "María Ejemplo",
+        "autor_url": "https://example.com/perfiles/maria-ejemplo",
+        "url": "https://example.com/posts/ferreteria-inventario-excel",
+        "publicado": "2026-12-01",
+        "texto": "Llevo el inventario de la ferretería en Excel y ya se me descuadró otra vez. ¿Alguien sabe de un sistema sencillo? Estoy en Cali.",
+        "en": {"autor": "", "texto": ""}
+      },
+      "problema": ["Llevo el inventario de la ferretería en Excel y ya se me descuadró otra vez"],
+      "deseo": ["¿Alguien sabe de un sistema sencillo?"],
+      "objecion": [],
+      "tipo_negocio": "ferretería",
+      "tamano_aparente": "micro",
+      "ciudad_pais": "Cali, Colombia",
+      "paquete": "arranque",
+      "intencion": "alta",
+      "empresa": "Ferretería Ejemplo del Valle",
+      "cargo": "dueña",
+      "email": "",
+      "telefono": "",
+      "por_que": "Pide un sistema sencillo porque el inventario en Excel se le descuadró.",
+      "mensaje": "Vi que escribió \"Llevo el inventario de la ferretería en Excel y ya se me descuadró otra vez\". Pasa mucho cuando el Excel ya no alcanza para las entradas y salidas del día. Trabajo armando sistemas a la medida para pymes, instalados en la cuenta de AWS del propio negocio. ¿Le sirve una charla corta de diagnóstico, sin compromiso, para ver cómo lo lleva hoy? — Iván",
+      "como_enviar": "Responder a su post en el grupo (revisar primero las reglas del grupo)."
+    },
+    {
+      "ejemplo": true,
+      "fuente": {
+        "plataforma": "linkedin",
+        "tipo": "post",
+        "autor": "Carlos Ficticio",
+        "autor_url": "https://example.com/perfiles/carlos-ficticio",
+        "url": "https://example.com/posts/pedidos-whatsapp-restaurante",
+        "publicado": "2026-12-03",
+        "texto": "Los pedidos del restaurante los anoto por WhatsApp y se me pierden entre chats. El programa que compré no me sirve para la cocina.",
+        "en": {"autor": "", "texto": ""}
+      },
+      "problema": ["Los pedidos del restaurante los anoto por WhatsApp y se me pierden entre chats", "El programa que compré no me sirve para la cocina"],
+      "deseo": [],
+      "objecion": ["El programa que compré no me sirve para la cocina"],
+      "tipo_negocio": "restaurante",
+      "tamano_aparente": "pequena",
+      "ciudad_pais": "Palmira, Colombia",
+      "paquete": "operacion",
+      "intencion": "media",
+      "empresa": "Restaurante Ficticio La 14",
+      "cargo": "gerente",
+      "email": "",
+      "telefono": "",
+      "por_que": "Los pedidos se pierden en WhatsApp y el software actual no le sirve.",
+      "mensaje": "Leí que \"Los pedidos del restaurante los anoto por WhatsApp y se me pierden entre chats\". Cuando el pedido vive en el chat, la cocina termina adivinando. Si le sirve, podemos hacer una charla corta de diagnóstico para ver cómo llegan hoy esos pedidos. — Iván",
+      "como_enviar": "Responder a su post en LinkedIn."
+    },
+    {
+      "ejemplo": true,
+      "fuente": {
+        "plataforma": "x",
+        "tipo": "post",
+        "autor": "Ana Inventada",
+        "autor_url": "https://example.com/perfiles/ana-inventada",
+        "url": "https://example.com/posts/agenda-papel-consultorio",
+        "publicado": "",
+        "texto": "Sigo con la agenda del consultorio en papel y las citas se me cruzan. Busco quien me haga una app, nada muy grande.",
+        "en": {"autor": "", "texto": ""}
+      },
+      "problema": ["Sigo con la agenda del consultorio en papel y las citas se me cruzan"],
+      "deseo": ["Busco quien me haga una app, nada muy grande"],
+      "objecion": [],
+      "tipo_negocio": "consultorio",
+      "tamano_aparente": "micro",
+      "ciudad_pais": "Colombia",
+      "paquete": "arranque",
+      "intencion": "alta",
+      "empresa": "",
+      "cargo": "dueña",
+      "email": "",
+      "telefono": "",
+      "por_que": "Busca una app pequeña porque la agenda en papel le cruza las citas.",
+      "mensaje": "Vi que escribió \"Sigo con la agenda del consultorio en papel y las citas se me cruzan\". Una agenda que avise los cruces suele bastar para empezar. ¿Le sirve una charla corta de diagnóstico para ver cómo agenda hoy? — Iván",
+      "como_enviar": "Responder a su post en X."
+    }
+  ]
+}
